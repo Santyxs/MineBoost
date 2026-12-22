@@ -346,17 +346,18 @@ public class MineBoost extends JavaPlugin {
             }
 
             String[] rest = Arrays.copyOfRange(args, 1, args.length);
-            if ("give".equalsIgnoreCase(args[0])) {
-                return giveCommand.tabComplete(rest);
+            List<String> suggestions;
+            if ("give".equalsIgnoreCase(args[0]) && sender.hasPermission("mineboost.give")) {
+                suggestions = giveCommand.tabComplete(rest);
+            } else if ("info".equalsIgnoreCase(args[0]) && sender.hasPermission("mineboost.info")) {
+                suggestions = infoCommand.tabComplete(rest);
+            } else {
+                return completions;
             }
 
-            if ("info".equalsIgnoreCase(args[0])) {
-                List<String> suggestions = infoCommand.tabComplete(rest);
-                String prefix = (rest.length > 0) ? rest[0].toLowerCase() : "";
-                suggestions.removeIf(s -> !s.toLowerCase().startsWith(prefix));
-                return suggestions;
-            }
-            return completions;
+            String prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
+            suggestions.removeIf(s -> !s.toLowerCase(Locale.ROOT).startsWith(prefix));
+            return suggestions;
         }
     }
 }

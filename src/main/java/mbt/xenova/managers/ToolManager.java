@@ -58,6 +58,13 @@ public class ToolManager implements Listener {
             return mineableTag.isTagged(material);
         }
 
+        public static ToolFamily fromName(String name) {
+            for (ToolFamily family : values()) {
+                if (family.name().equalsIgnoreCase(name)) return family;
+            }
+            return null;
+        }
+
         private String langKey() {
             return "family." + name().toLowerCase();
         }
@@ -86,6 +93,17 @@ public class ToolManager implements Listener {
             this.color = color;
             this.efficiencyLevel = efficiencyLevel;
             this.unbreakingLevel = unbreakingLevel;
+        }
+
+        public static ToolTier fromName(String name) {
+            for (ToolTier tier : values()) {
+                if (tier.name().equalsIgnoreCase(name)) return tier;
+            }
+            return null;
+        }
+
+        public static List<String> names() {
+            return java.util.Arrays.stream(values()).map(t -> t.name().toLowerCase(java.util.Locale.ROOT)).toList();
         }
 
         public TextColor getColor() {
@@ -321,7 +339,9 @@ public class ToolManager implements Listener {
 
         int brokenExtra = 0;
         for (Block b : plane) {
-            if (!b.getChunk().isLoaded()) continue;
+            // La herramienta puede romperse a mitad del área
+            if (isVanillaTool(player.getInventory().getItemInMainHand())) break;
+            if (!b.getWorld().isChunkLoaded(b.getX() >> 4, b.getZ() >> 4)) continue;
             if (b.getType() != origin.getType()) continue;
 
             Material brokenType = b.getType();

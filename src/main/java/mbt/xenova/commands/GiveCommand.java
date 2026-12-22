@@ -27,13 +27,13 @@ public class GiveCommand {
             return;
         }
 
-        ToolManager.ToolFamily family = parseFamily(args[0]);
+        ToolManager.ToolFamily family = ToolManager.ToolFamily.fromName(args[0]);
         if (family == null) {
             sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-tool")));
             return;
         }
 
-        ToolManager.ToolTier tier = parseTier(args[1]);
+        ToolManager.ToolTier tier = ToolManager.ToolTier.fromName(args[1]);
         if (tier == null) {
             sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-material")));
             return;
@@ -93,34 +93,12 @@ public class GiveCommand {
         if (args.length == 1) {
             completions.addAll(List.of("pickaxe", "shovel", "axe"));
         } else if (args.length == 2) {
-            completions.addAll(List.of("wood", "stone", "copper", "iron", "gold", "diamond", "netherite"));
+            completions.addAll(ToolManager.ToolTier.names());
         } else if (args.length == 3) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 completions.add(p.getName());
             }
         }
         return completions;
-    }
-
-    private ToolManager.ToolFamily parseFamily(String arg) {
-        return switch (arg.toLowerCase()) {
-            case "pickaxe" -> ToolManager.ToolFamily.PICKAXE;
-            case "shovel"  -> ToolManager.ToolFamily.SHOVEL;
-            case "axe"     -> ToolManager.ToolFamily.AXE;
-            default        -> null;
-        };
-    }
-
-    private ToolManager.ToolTier parseTier(String arg) {
-        return switch (arg.toLowerCase()) {
-            case "wood" -> ToolManager.ToolTier.WOOD;
-            case "stone" -> ToolManager.ToolTier.STONE;
-            case "copper" -> ToolManager.ToolTier.COPPER;
-            case "iron" -> ToolManager.ToolTier.IRON;
-            case "gold" -> ToolManager.ToolTier.GOLD;
-            case "diamond" -> ToolManager.ToolTier.DIAMOND;
-            case "netherite" -> ToolManager.ToolTier.NETHERITE;
-            default -> null;
-        };
     }
 }

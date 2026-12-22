@@ -9,7 +9,7 @@ main: mbt.xenova.MineBoost
 commands:
   mineboost:
     description: Main command for MineBoost plugin.
-    usage: /mineboost <give|reload|help>
+    usage: /mineboost <give|info|reload|help>
     aliases: [mb]
 
 permissions:

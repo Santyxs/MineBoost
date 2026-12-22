@@ -21,7 +21,7 @@ public class InfoCommand {
             return;
         }
 
-        ToolManager.ToolTier tier = parseTier(args[0]);
+        ToolManager.ToolTier tier = ToolManager.ToolTier.fromName(args[0]);
         if (tier == null) {
             sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-material")));
             return;
@@ -53,21 +53,8 @@ public class InfoCommand {
     public List<String> tabComplete(String[] args) {
         List<String> completions = new ArrayList<>();
         if (args.length == 1) {
-            completions.addAll(List.of("wood", "stone", "copper", "iron", "gold", "diamond", "netherite"));
+            completions.addAll(ToolManager.ToolTier.names());
         }
         return completions;
-    }
-
-    private ToolManager.ToolTier parseTier(String arg) {
-        return switch (arg.toLowerCase()) {
-            case "wood" -> ToolManager.ToolTier.WOOD;
-            case "stone" -> ToolManager.ToolTier.STONE;
-            case "copper" -> ToolManager.ToolTier.COPPER;
-            case "iron" -> ToolManager.ToolTier.IRON;
-            case "gold" -> ToolManager.ToolTier.GOLD;
-            case "diamond" -> ToolManager.ToolTier.DIAMOND;
-            case "netherite" -> ToolManager.ToolTier.NETHERITE;
-            default -> null;
-        };
     }
 }

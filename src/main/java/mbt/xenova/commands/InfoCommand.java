@@ -2,7 +2,6 @@ package mbt.xenova.commands;
 
 import mbt.xenova.MineBoost;
 import mbt.xenova.managers.ToolManager;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
@@ -17,13 +16,13 @@ public class InfoCommand {
         if (plugin.lacksPermission(sender, "mineboost.info")) return;
 
         if (args.length < 1) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.info.usage")));
+            sender.sendMessage(plugin.getComponent("command.info.usage"));
             return;
         }
 
         ToolManager.ToolTier tier = ToolManager.ToolTier.fromName(args[0]);
         if (tier == null) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-material")));
+            sender.sendMessage(plugin.getComponent("command.invalid-material"));
             return;
         }
 
@@ -32,22 +31,17 @@ public class InfoCommand {
         int cooldown = plugin.getCooldownSeconds(tier);
         boolean hasPermission = sender.hasPermission(tier.getPermission());
 
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                plugin.getMessage("command.info.header", Map.of("tier", tier.getLabel()))));
+        sender.sendMessage(plugin.getComponent("command.info.header", Map.of("tier", tier.getLabel())));
 
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                plugin.getMessage("command.info.area", Map.of(
+        sender.sendMessage(plugin.getComponent("command.info.area", Map.of(
                         "size", String.valueOf(areaSize),
-                        "blocks", String.valueOf(totalBlocks)))));
+                        "blocks", String.valueOf(totalBlocks))));
 
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                plugin.getMessage("command.info.cooldown", Map.of("seconds", String.valueOf(cooldown)))));
+        sender.sendMessage(plugin.getComponent("command.info.cooldown", Map.of("seconds", String.valueOf(cooldown))));
 
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                plugin.getMessage("command.info.permission", Map.of("permission", tier.getPermission()))));
+        sender.sendMessage(plugin.getComponent("command.info.permission", Map.of("permission", tier.getPermission())));
 
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                plugin.getMessage(hasPermission ? "command.info.has-permission" : "command.info.no-permission")));
+        sender.sendMessage(plugin.getComponent(hasPermission ? "command.info.has-permission" : "command.info.no-permission"));
     }
 
     public List<String> tabComplete(String[] args) {

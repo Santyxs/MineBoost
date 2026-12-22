@@ -1,7 +1,6 @@
 package mbt.xenova.managers;
 
 import mbt.xenova.MineBoost;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -114,7 +113,7 @@ public class RecipeManager implements Listener {
         ToolManager.ToolTier tier = ToolManager.getTier(result);
         if (tier != null && !player.hasPermission(tier.getPermission())) {
             event.setCancelled(true);
-            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(MineBoost.getInstance().getMessage("recipe.no-permission", java.util.Map.of("tier", tier.getLabel()))));
+            player.sendMessage(MineBoost.getInstance().getComponent("recipe.no-permission", java.util.Map.of("tier", tier.getLabel())));
         }
     }
 

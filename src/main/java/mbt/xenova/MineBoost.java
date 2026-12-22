@@ -8,6 +8,7 @@ import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 import dev.dejvokep.boostedyaml.dvs.versioning.BasicVersioning;
 import mbt.xenova.commands.*;
 import mbt.xenova.managers.*;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -181,9 +182,17 @@ public class MineBoost extends JavaPlugin {
         return raw.replace('&', '§');
     }
 
+    public Component getComponent(String key) {
+        return getComponent(key, null);
+    }
+
+    public Component getComponent(String key, Map<String, String> placeholders) {
+        return LegacyComponentSerializer.legacySection().deserialize(getMessage(key, placeholders));
+    }
+
     public boolean lacksPermission(CommandSender sender, String permission) {
         if (sender.hasPermission(permission)) return false;
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(getMessage("command.no-permission")));
+        sender.sendMessage(getComponent("command.no-permission"));
         return true;
     }
 

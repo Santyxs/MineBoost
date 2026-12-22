@@ -21,10 +21,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -130,7 +132,8 @@ public class ToolManager implements Listener {
 
         String displayName = MineBoost.getInstance().getMessage("tool.displayname", java.util.Map.of("tier", tier.getLabel(), "family", family.getLabel()));
 
-        meta.displayName(Component.text(displayName, tier.getColor(), TextDecoration.BOLD));
+        meta.displayName(Component.text(displayName, tier.getColor(), TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false));
 
         meta.lore(buildLore(tier));
 
@@ -168,7 +171,7 @@ public class ToolManager implements Listener {
         // Area
         lore.add(Component.text()
                 .color(NamedTextColor.GRAY)
-                .append(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("tool.lore.area", java.util.Map.of("size", String.valueOf(areaSize), "blocks", String.valueOf(totalBlocks)))))
+                .append(plugin.getComponent("tool.lore.area", java.util.Map.of("size", String.valueOf(areaSize), "blocks", String.valueOf(totalBlocks))))
                 .build());
 
         // Cooldown
@@ -176,7 +179,7 @@ public class ToolManager implements Listener {
         if (cooldownSeconds > 0) {
             lore.add(Component.text()
                     .color(NamedTextColor.GRAY)
-                    .append(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("tool.lore.cooldown", java.util.Map.of("seconds", String.valueOf(cooldownSeconds)))))
+                    .append(plugin.getComponent("tool.lore.cooldown", java.util.Map.of("seconds", String.valueOf(cooldownSeconds))))
                     .build());
         }
 
@@ -199,15 +202,40 @@ public class ToolManager implements Listener {
         lore.add(Component.empty());
 
         // Mode
-        lore.add(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage(enabled ? "tool.lore.mode-on" : "tool.lore.mode-off")));
-        lore.add(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("tool.lore.toggle-hint")));
+        lore.add(plugin.getComponent(enabled ? "tool.lore.mode-on" : "tool.lore.mode-off"));
+        lore.add(plugin.getComponent("tool.lore.toggle-hint"));
 
         lore.add(Component.empty());
 
         // Footer
         lore.add(Component.text("MineBoost", NamedTextColor.DARK_PURPLE, TextDecoration.ITALIC));
 
-        return lore;
+        // Minecraft pone el lore en cursiva si no se indica lo contrario
+        return lore.stream()
+                .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .toList();
+    }
+
+    public static void refreshTools(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            ToolTier tier = getTier(item);
+            if (tier == null) continue;
+
+            boolean enabled = !isDisabled(item);
+            ItemMeta meta = item.getItemMeta();
+            meta.lore(buildLore(tier, enabled));
+
+            // Herramientas antiguas: quita la cursiva sin tocar los nombres puestos en el yunque
+            Component name = meta.displayName();
+            if (name != null && name.hasDecoration(TextDecoration.BOLD)) {
+                meta.displayName(name.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            }
+
+            item.setItemMeta(meta);
+            inventory.setItem(slot, item);
+        }
     }
 
     private static Component statBar(int level, int max, NamedTextColor color) {
@@ -420,12 +448,17 @@ public class ToolManager implements Listener {
         MineBoost plugin = MineBoost.getInstance();
 
         if (nowEnabled) {
-            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("toggle.enabled")));
+            player.sendMessage(plugin.getComponent("toggle.enabled"));
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 1.4f);
         } else {
-            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("toggle.disabled")));
+            player.sendMessage(plugin.getComponent("toggle.disabled"));
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 0.8f);
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        refreshTools(event.getPlayer());
     }
 
     @EventHandler

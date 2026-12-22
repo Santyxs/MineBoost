@@ -22,7 +22,7 @@ public class HelpCommand {
 
         if (plugin.lacksPermission(sender, "mineboost.help")) return;
 
-        Component header = LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.help.header"));
+        Component header = plugin.getComponent("command.help.header");
         sender.sendMessage(header);
 
         for (CommandEntry entry : ENTRIES) {

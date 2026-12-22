@@ -23,19 +23,19 @@ public class GiveCommand {
         if (plugin.lacksPermission(sender, "mineboost.give")) return;
 
         if (args.length < 2) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.usage")));
+            sender.sendMessage(plugin.getComponent("command.usage"));
             return;
         }
 
         ToolManager.ToolFamily family = ToolManager.ToolFamily.fromName(args[0]);
         if (family == null) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-tool")));
+            sender.sendMessage(plugin.getComponent("command.invalid-tool"));
             return;
         }
 
         ToolManager.ToolTier tier = ToolManager.ToolTier.fromName(args[1]);
         if (tier == null) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.invalid-material")));
+            sender.sendMessage(plugin.getComponent("command.invalid-material"));
             return;
         }
 
@@ -43,23 +43,23 @@ public class GiveCommand {
         if (args.length >= 3) {
             target = Bukkit.getPlayer(args[2]);
             if (target == null) {
-                sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.player-not-found",
-                        Map.of("player", args[2]))));
+                sender.sendMessage(plugin.getComponent("command.player-not-found",
+                        Map.of("player", args[2])));
                 return;
             }
         } else if (sender instanceof Player) {
             target = (Player) sender;
         } else {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.console-must-specify-player")));
+            sender.sendMessage(plugin.getComponent("command.console-must-specify-player"));
             return;
         }
 
         if (!target.hasPermission(tier.getPermission())) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.target-no-permission", Map.of(
+            sender.sendMessage(plugin.getComponent("command.target-no-permission", Map.of(
                     "player", target.getName(),
                     "tier", tier.getLabel(),
                     "permission", tier.getPermission()
-            ))));
+            )));
             return;
         }
 
@@ -76,15 +76,15 @@ public class GiveCommand {
         String coloredName = LegacyComponentSerializer.legacySection().serialize(Objects.requireNonNull(meta.displayName()));
         String cleanName = PlainTextComponentSerializer.plainText().serialize(Objects.requireNonNull(meta.displayName()));
 
-        target.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.received", Map.of("tool", coloredName))));
+        target.sendMessage(plugin.getComponent("command.received", Map.of("tool", coloredName)));
 
         if (!leftovers.isEmpty()) {
-            target.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.inventory-full-drop")));
+            target.sendMessage(plugin.getComponent("command.inventory-full-drop"));
         }
 
         if (!target.equals(sender)) {
-            sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(plugin.getMessage("command.given-to",
-                    Map.of("tool", cleanName, "player", target.getName()))));
+            sender.sendMessage(plugin.getComponent("command.given-to",
+                    Map.of("tool", cleanName, "player", target.getName())));
         }
     }
 

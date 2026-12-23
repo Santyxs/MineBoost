@@ -246,13 +246,13 @@ public class ToolManager implements Listener {
     }
 
     public static boolean isVanillaTool(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return true;
-        return !item.getItemMeta().getPersistentDataContainer().has(getFamilyKey(), PersistentDataType.STRING);
+        if (item == null || item.isEmpty()) return true;
+        return !item.getPersistentDataContainer().has(getFamilyKey(), PersistentDataType.STRING);
     }
 
     public static ToolFamily getFamily(ItemStack item) {
         if (isVanillaTool(item)) return null;
-        String name = item.getItemMeta().getPersistentDataContainer().get(getFamilyKey(), PersistentDataType.STRING);
+        String name = item.getPersistentDataContainer().get(getFamilyKey(), PersistentDataType.STRING);
         try {
             return ToolFamily.valueOf(name);
         } catch (IllegalArgumentException | NullPointerException e) {
@@ -262,7 +262,7 @@ public class ToolManager implements Listener {
 
     public static ToolTier getTier(ItemStack item) {
         if (isVanillaTool(item)) return null;
-        String name = item.getItemMeta().getPersistentDataContainer().get(getTierKey(), PersistentDataType.STRING);
+        String name = item.getPersistentDataContainer().get(getTierKey(), PersistentDataType.STRING);
         try {
             return ToolTier.valueOf(name);
         } catch (IllegalArgumentException | NullPointerException e) {
@@ -272,7 +272,7 @@ public class ToolManager implements Listener {
 
     private static boolean isDisabled(ItemStack item) {
         if (isVanillaTool(item)) return false;
-        Byte value = item.getItemMeta().getPersistentDataContainer().get(getEnabledKey(), PersistentDataType.BYTE);
+        Byte value = item.getPersistentDataContainer().get(getEnabledKey(), PersistentDataType.BYTE);
         return value == null || value != (byte) 1;
     }
 
@@ -364,14 +364,15 @@ public class ToolManager implements Listener {
         boolean suppressExp = !plugin.isGiveExperienceEnabled();
         boolean giveEffects = plugin.isAreaBreakEffectsEnabled();
 
+        Material originType = origin.getType();
+        int particleCount = areaSize > 5 ? 3 : 10; // menos partículas en áreas grandes
+
         int brokenExtra = 0;
         for (Block b : plane) {
             // La herramienta puede romperse a mitad del área
-            if (isVanillaTool(player.getInventory().getItemInMainHand())) break;
+            if (player.getInventory().getItemInMainHand().isEmpty()) break;
             if (!b.getWorld().isChunkLoaded(b.getX() >> 4, b.getZ() >> 4)) continue;
-            if (b.getType() != origin.getType()) continue;
-
-            Material brokenType = b.getType();
+            if (b.getType() != originType) continue;
 
             boolean broken;
             processingSubEvent = true;
@@ -387,7 +388,7 @@ public class ToolManager implements Listener {
             brokenExtra++;
 
             if (giveEffects) {
-                spawnBreakParticle(b, brokenType);
+                spawnBreakParticle(b, originType, particleCount);
             }
         }
 
@@ -412,20 +413,20 @@ public class ToolManager implements Listener {
         }
     }
 
-    private void spawnBreakParticle(Block block, Material brokenType) {
+    private void spawnBreakParticle(Block block, Material brokenType, int count) {
         MineBoost plugin = MineBoost.getInstance();
         Particle particle = plugin.getAreaBreakParticle();
         org.bukkit.Location loc = block.getLocation().add(0.5, 0.5, 0.5);
 
         try {
             if (particle == null) {
-                block.getWorld().spawnParticle(Particle.BLOCK, loc, 10, 0.3, 0.3, 0.3, brokenType.createBlockData());
+                block.getWorld().spawnParticle(Particle.BLOCK, loc, count, 0.3, 0.3, 0.3, brokenType.createBlockData());
             } else {
-                block.getWorld().spawnParticle(particle, loc, 10, 0.3, 0.3, 0.3, 0);
+                block.getWorld().spawnParticle(particle, loc, count, 0.3, 0.3, 0.3, 0);
             }
         } catch (IllegalArgumentException e) {
             plugin.disableInvalidParticle(particle);
-            block.getWorld().spawnParticle(Particle.BLOCK, loc, 10, 0.3, 0.3, 0.3, brokenType.createBlockData());
+            block.getWorld().spawnParticle(Particle.BLOCK, loc, count, 0.3, 0.3, 0.3, brokenType.createBlockData());
         }
     }
 

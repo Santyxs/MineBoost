@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -481,8 +480,8 @@ public class ToolManager implements Listener {
         if (remainingMs <= 0) return false;
 
         int remainingSeconds = (int) Math.ceil(remainingMs / 1000.0);
-        String message = MineBoost.getInstance().getMessage("mine.cooldown", java.util.Map.of("seconds", String.valueOf(remainingSeconds)));
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(message));
+        Component message = MineBoost.getInstance().getComponent("mine.cooldown", java.util.Map.of("seconds", String.valueOf(remainingSeconds)));
+        player.sendActionBar(message);
         return true;
     }
 
@@ -492,8 +491,8 @@ public class ToolManager implements Listener {
         if (last != null && now - last < NOTICE_COOLDOWN_MS) return;
         lastNoPermissionNotice.put(player.getUniqueId(), now);
 
-        String message = MineBoost.getInstance().getMessage("mine.no-permission", java.util.Map.of("tier", tier.getLabel()));
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(message));
+        Component message = MineBoost.getInstance().getComponent("mine.no-permission", java.util.Map.of("tier", tier.getLabel()));
+        player.sendActionBar(message);
     }
 
     private List<Block> getPlaneBlocks(Block origin, BlockFace face, int size) {

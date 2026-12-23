@@ -3,7 +3,6 @@ package mbt.xenova.commands;
 import mbt.xenova.MineBoost;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.command.CommandSender;
 
 public class HelpCommand {
@@ -30,11 +29,8 @@ public class HelpCommand {
                 continue;
             }
 
-            String usageStr = plugin.getMessage(entry.usageKey());
-            String descStr = plugin.getMessage(entry.descKey());
-
-            Component usageComp = LegacyComponentSerializer.legacySection().deserialize(usageStr);
-            Component descComp = LegacyComponentSerializer.legacySection().deserialize(descStr);
+            Component usageComp = plugin.getComponent(entry.usageKey());
+            Component descComp = plugin.getComponent(entry.descKey());
 
             Component line = Component.text()
                     .append(usageComp)
